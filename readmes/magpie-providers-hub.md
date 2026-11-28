@@ -1,5 +1,9 @@
 # magpie-providers-hub
 
+> **只在 [magpie 社区](https://github.com/magpie-community/plugins) 上架。** 其它 registry
+> （含 Our Free Model）里的同名 `magpie-providers-hub` 条目不是本仓库发布 —— 卡片绿标应显示
+> 「magpie 社区」，显示别的徽标请核对作者与仓库地址（`Gyl1219/magpie-providers-hub`）。
+>
 > **原项目：** [iJetLi/dsh-providers-hub](https://github.com/iJetLi/dsh-providers-hub) ｜ **作者：** [JetLi](https://github.com/iJetLi)
 >
 > **本仓库是原项目的第三方 Magpie 适配版本，不是原项目官方发布。**
@@ -200,6 +204,12 @@ Authorization**（带着会被拒，匿名头只有 Accept/Content-Type/User-Age
 **模型列表必须带 `X-LobsterAI-Client-Capabilities` + `X-LobsterAI-Client-Version`**，
 否则只回 25 个模型且缺 `kimi-k3`。
 
+**同一渠道可登多个账号**：exchange 响应不带昵称/uid（token 里只有 `accountMode`/`sub`
+等字段），而 magpie 的账号槽按 `accountId` 分（昵称缺失就退回渠道显示名）⇒ 不补身份的话
+第二个号登录会直接覆盖第一个（2026-11-15 实测）。所以登录后用刚换到的 token 读一次
+`profile-summary`，把 `data.id` / `data.nickname` 写进凭据当身份；读不到就退回渠道名，
+登录照常成功。
+
 ### magicrew / magicrew-intl（超级麦吉）
 
 超级麦吉：**国内 `letsmagic.cn` 与国际 `magicrew.ai` 是两个渠道**（账号体系隔离，
@@ -210,6 +220,17 @@ Authorization**（带着会被拒，匿名头只有 Accept/Content-Type/User-Age
 PUT 一次轮换一次（一次性，必须串行 + 立即落盘）**。登录三种方式：CDP 浏览器登录
 （复用本机 Edge/Chrome 登录态，一次性 profile 用完即删）、手机号+密码、粘贴 JWT 与
 组织码。签到 = 每日登录赠送（+200/+50 积分，幂等）+ 新手福利任务。
+
+**Google 登录提示**：在插件拉起的窗口里点 Google 账号会报「无法登录：此浏览器或应用可能不安全」
+（截图里那个 `accounts.google.com/v3/signin/rejected`）。这不归 magicrew 的登录页管：
+根因是插件用 `--remote-debugging-port` 启动 Chrome ⇒ `navigator.webdriver === true`，
+Google 对这个自动化标记直接拒掉（`--disable-blink-features=AutomationControlled` 靠不住，
+不依赖）。载体页多了一个按钮——**「①′ 用我日常的浏览器走 Google 登录」**：先点①开窗，再点①′，
+同样一张登录页会被你自己正在用的浏览器打开 Google 那一跳；登录完成 ② 里的 302 会回来，
+① 的一次性 profile CDP 读 JWT 判定，日常 profile 不被清、不被标记为自动化。
+
+两步的序：**① → ①′**（顺序错了 ①′ 会明确说「请先点 ①」）。没有装 Google 的浏览器
+（`findDefaultBrowser()` 找不到）时 ①′ 明确失败，不会静默用插件窗口走 Google。
 
 ⚠️ 上游网关有两条协议债，已在 `chat` 里改写：**`max_tokens` < 512 会被 reasoning
 吃光导致返回空 content**（统一抬到 512）；**可用积分不足时上游回 HTTP 400**（改写成
@@ -236,6 +257,27 @@ magpie plugin on  "<目录>"
 ⚠️ 插件选项是**插件级**（所有实例共享同一个 options 对象）：
 `magpie plugin options hub-astudio '{"snapshotRefreshMinutes":10}'`
 （`snapshotRefreshMinutes` 控制页面快照的刷新周期，默认 5 分钟，0 = 关闭）
+
+### 签到制渠道：记得打开 magpie 的自动签到
+
+MonkeyCode / MonkeyCode 国际站 / AStudio / 超级麦吉 / LobsterAI / Loomy / 百智云这些渠道的
+额度是**靠每日签到发放**的（一次 +100、+200 之类，各家不同）。magpie 的自动签到开关
+`pluginCheckins` **默认是关的**，而且只对 magpie 自己接管的四家渠道（WorkBuddy / Trae CN /
+MiniMax Code / Qoder）继承旧开关。插件没有账号槽时 magpie 根本不会调 `checkin()`，
+有账号槽但不打开开关也一样不会调。
+
+不打开的典型现象：**登录成功、模型列表也有，但一调用就 402 / 积分恒为 0，界面上没有任何
+提示**——这条渠道看起来「能登录不能用」。插件这边能做的只有提醒（登录成功的文案里已经
+带上了），真正的开关在 magpie 设置页：
+
+```text
+magpie 设置 → 插件 → 本渠道 → 自动签到（pluginCheckins）
+```
+
+本插件**不会**绕过这个开关偷偷签到（签到会产生真实积分、也算用户的账号行为，该由用户决定）。
+想知道某个渠道是否需要签到：对照上面「当前渠道」里各节是否写了签到端点；
+`checkin: () => ({ outcome: 'inactive' })` 的渠道（qiniu / marvis / autoclaw / qwenwork-intl）
+没有签到这回事，不用开。
 
 ## 为什么做这些
 

@@ -5,7 +5,7 @@ A magpie provider plugin that makes **DeepAI Code** models available to every ag
 and sends the **real device fingerprint** for the daily Theos grant, exactly like the
 official desktop app does.
 
-> Status: v0.2.1 — 61 unit tests green; real-account regression on 2026-11-06/07:
+> Status: v0.2.4 — 63 unit tests green; real-account regression on 2026-11-06/07:
 > chat, streaming, tool calls and image input all work; quota and check-in read live values.
 > Upstream thinking arrives in `reasoning`; magpie renders it natively (PROTOCOL.md §4).
 
@@ -77,10 +77,15 @@ Pass as the plugin's `options` (Plugins → installed → options, or
 | Option | Default | Meaning |
 |---|---|---|
 | `baseOrigin` | `https://api.deepai.org` | upstream origin |
-| `laneVersion` | `"auto"` | `X-DeepAI-Code-Theos` lane: probe `/models` (unauthenticated) for the accepted value and cache it; set an explicit value like `"4"` to pin it |
+| `laneVersion` | `"auto"` | `X-DeepAI-Code-Theos` lane: probe `/models` for the accepted value and cache it (the endpoint requires auth since 2026-11-14; the plugin sends the key); set an explicit value like `"4"` to pin it |
 | `secretDir` | `""` | desktop credentials dir (empty = auto-detect) |
 | `lang` | `zh` | UI language (`zh` \| `en`) |
 | `debug` | `false` | verbose `console.error` logging — field **names** only, never values |
+| `maxInputBytes` | `0` (off) | opt-in guard: UTF-8 byte cap on the outgoing request JSON (after shaping, including instructions, history, tools and images). Larger requests get a local `400 context_length_exceeded` — no truncation, no upstream call, no lane probe. A conservative local safeguard against upstream silent context loss ([#11](https://github.com/aqiu817/magpie-deepaicode/issues/11)); bytes are not tokens and this does not repair the upstream or compact conversations. |
+
+For example, `magpie plugin options deepaicode '{"maxInputBytes":100000}'` enables a
+conservative local guard. Oversized inputs may be silently compressed upstream (head and
+tail survive, middle lost); this guard turns that into an explicit local failure instead.
 
 ## Troubleshooting
 
