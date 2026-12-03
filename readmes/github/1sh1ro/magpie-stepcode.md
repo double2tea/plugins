@@ -43,7 +43,7 @@ magpie 自带的 StepFun / StepFun (China) 用粘贴的 key，按量付费或 St
    取凭据  GET  <platform>/api/stdhttp/v1/cli-login/poll/<flow_id>
         → {state: pending | failed | ready}；ready 带 credential.api_key 与 uid
    ```
-3. **粘贴 API Key**——填站点（国内站 / 国际站）、key 的类型（Step Plan / 按量付费）与 key 本身，插件先用只读请求确认，再保存。
+3. **粘贴 API Key**——点开后直接填 key；插件自动识别国内站 / 国际站与 Step Plan / 按量付费（与本机 StepCode 登录是同一把 key 时沿用它的 profile）。Magpie 只在同一个 key 同时被 Step Plan 与按量付费端点接受时追问一次实际用途；OpenCode 不调用 Magpie 的 `ask` 钩子，所以会按静态问题固定再问一次站点与用途。确认后再保存。
 
 登录成功后凭据保存在 magpie 的插件凭据文件里，不上传。浏览器登录会把查询活动额度用的 StepFun 会话（access / refresh token）一并存在同一份凭据里；本机登录不存，每次从 `~/.stepcode/step-login.json` 重读。
 
