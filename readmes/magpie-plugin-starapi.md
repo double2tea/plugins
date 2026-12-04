@@ -89,12 +89,15 @@ POST /api/token/batch/keys        # 批量版，body {ids:[...]}
 ## 装
 
 ```sh
-magpie plugin add magpie-plugin-starapi   # 从 npm
-magpie plugin add ./                      # 本地目录（改代码时）
+magpie plugin add github:2995288295/magpie-plugin-starapi   # 从 GitHub 装（推荐）
+magpie plugin add ./                                        # 本地目录（改代码时）
 magpie plugin login starapi
 ```
 
 装完在 magpie 的「供应商」里就能看到 **Star API 飓星**。
+
+> **以 GitHub 为准。** 这个插件只在 GitHub 上维护，代码、tag、Release 都在那边。
+> npm 上还留着一个 0.6.1 的历史版本，不保证同步——用 `github:` 装能拿到最新代码。
 
 ## 两种登录方式
 
@@ -167,54 +170,18 @@ magpie plugin login starapi
 
 签到的 `cents` 是分，除以 100 才是元。里程碑字段是 `days`（不是 `required`）：7 / 14 / 30 天分别 ¥1 / ¥3 / ¥5，已领过的（`awarded_at` 非 0）不重复算。
 
-## 按分组选模型
+## 分组与倍率
 
-模型列表长这样：
-
-```
-enterprise_2 ×0.18 · gpt-6-astra
-enterprise_2 ×0.18 · gpt-5.6-sol
-enterprise_3 ×0.3  · gpt-6-astra
-enterprise_5 ×0.55 · deepseek-flash
-```
-
-分组名在最前面，同一分组的模型自然聚在一起；倍率跟着分组名，一眼能看出便宜贵。
-
-**选哪一条，就走哪一条所属分组的 key。** 这不是标注，是真正的路由。
-
-### 为什么要建 key
-
-分组绑在 key 上，建 key 时就定死了，请求改不了——实测给 `/v1/chat/completions` 加 `x-group: 99999`，报错里的分组名仍是 key 自己的分组。
-
-所以要「选分组」就必须「有一把属于那个分组的 key」。插件在浏览器登录时把这一步做了：给账号每个分组各建一把 `magpie <分组名>` 的 key，问出该分组当前有哪些模型，能跑出模型的留下，跑不出的当场删掉。
-
-模型条目的 id 带后缀 `#g:<分组>`，`loader` 把后缀剥掉再换成该分组的 key。实测同一条默认 key、带上不同后缀，会打到不同分组：
+列表里**一个模型只有一条**（不是每个分组各一条），后面跟着倍率和分组标签：
 
 ```
-gpt-6-astra#g:enterprise_3  → 200，实际模型 gpt-6-astra
-deepseek-flash#g:enterprise_5 → 200，实际模型 deepseek-flash
+gpt-6.2-astra        0.18×   企业稳定特价
 ```
 
-### 开通哪些由站点决定，不由插件决定
-
-实测账号有 23 个分组，但只有 6 个真跑得出模型：
-
-| 分组 | 倍率 | 模型数 |
-| --- | --- | --- |
-| enterprise_1 | ×1 | 13 |
-| enterprise_2 | ×0.18 | 13 |
-| enterprise_3 | ×0.3 | 5 |
-| enterprise_4 | ×0.5 | 8 |
-| enterprise_5 | ×0.55 | 4 |
-| enterprise_6 | ×0.28 | 3 |
-
-其余 17 个分组当时渠道全挂（`/v1/models` 返回空），插件会把刚建的 key 删掉，不在账号里留垃圾。
-
-站点还会在密集请求后短暂返回空响应，所以插件在分组之间留了间隔，并对空响应做有限重试。一次开通全部 23 个分组可能仍会被限流，重跑一次即可（已开的会复用，不会重复建）。
-
-### 没有按分组开通时
-
-不填 `all` 登录，就退回老行为：一把 key，模型列表来自全站目录（161 个），只有一条能用。
+- **倍率**是这一条最便宜的那个分组的价格系数（`0.18×` = 官方价的 18%）。
+- **标签**是那个分组的简短说明，取自站点自己的分组描述（`企业稳定特价`、`高稳定官key`、`企业定制专用`…）。
+- 真正走哪个分组由插件在请求时决定：**按倍率从低到高依次试**，第一个跑不通就换下一个，最多试 4 个，所以不必手动挑「哪一组有渠道」。
+- 想固定某一组，可用老式的 `模型@分组号` id（如 `gpt-6.2-astra@enterprise_2`），那种写法只走指定的分组。
 
 ## 选项
 
@@ -222,11 +189,18 @@ deepseek-flash#g:enterprise_5 → 200，实际模型 deepseek-flash
 | --- | --- | --- |
 | `baseUrl` | `https://token.stellaisle.com/v1` | 对话接口地址 |
 | `siteUrl` | `https://token.stellaisle.com` | 面板地址，同源站点改这个就够 |
+| `expandGroups` | `false` | 按分组展开：同一个模型在几个分组各列一条，用来比价。默认关，一个模型只列一条 |
+
+「全部分组都会扫一遍」是默认行为，不需要开关：每次列模型（10 分钟缓存）都会问一遍
+「账号能用哪些分组」，登录时没开通的分组会就地探一次（临时 key 探完即删），
+探出模型就顺手建好长期 key 挂回登录态。所以站点后来补了渠道的分组，不用重新登录也能出现。
 
 ## 开发
 
 ```sh
-npm test          # 44 个用例，不需要联网、不碰账号
+npm test          # 69 个用例，不需要联网、不碰账号
+npm run verify:dry  # 只读地检查站点连通性与账号（不建 key、不发对话）
+npm run verify      # 完整端到端验证（会建临时 key，跑完必删）
 ```
 
 > Node 24 下必须带 glob；写 `node --test test/` 会因为 ESM 解析报错，所以 `package.json` 里写成 `node --test test/*.test.mjs`。

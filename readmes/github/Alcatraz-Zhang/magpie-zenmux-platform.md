@@ -31,6 +31,12 @@ Builder 的模型列表取 ZenMux 推理目录和实际套餐的交集，包括�
 
 如果当前 Magpie 在 PAYG 行显示「套餐」，可以在 **ZenMux PAYG → 编辑 → 高级 → 计费** 选择 **按量付费** 后保存。
 
+## Builder 额度预热
+
+在 Magpie 0.1.5169 或更新版本的 **用量 → ZenMux Builder Plan** 卡片上点 **额度预热**，确认发送一条短请求。ZenMux 会用首个请求启动尚未开始的 5 小时或 7 天滚动窗口，Magpie 随后刷新用量。请求可能消耗少量套餐额度。
+
+使用同一 ZenMux 账号的 Builder Key 和 Platform Key，并在 Magpie 和 ZenMux 控制台都关闭 Extra Usage。套餐有效、两种额度都有余量，且至少一个窗口尚未开始时，卡片才会显示按钮。预热由你手动触发。
+
 ## Extra Usage 和路由
 
 在 **ZenMux Builder Plan → 编辑 → 插件选项** 里设置 **由 ZenMux 处理 Extra Usage**。请与 [ZenMux 订阅控制台](https://zenmux.ai/platform/subscription) 的 Extra Usage 状态保持一致。Magpie 中的开关只改变本地路由行为。路由组顺序、条件规则、会话设置和用户设置的用量上限仍由 Magpie 执行。
@@ -45,6 +51,8 @@ Builder 的模型列表取 ZenMux 推理目录和实际套餐的交集，包括�
 ## English
 
 Enter `github:Alcatraz-Zhang/magpie-zenmux-platform` in Magpie → Plugins → Discover. Sign in to **ZenMux Builder Plan** with a subscription key or **ZenMux PAYG** with a pay-as-you-go key. Add an optional Platform Key for quota, resets, account status or balance. Builder uses the intersection of paid plans when the key is omitted. Match the Builder provider’s Extra Usage toggle to the ZenMux console. Turn it on for ZenMux-managed overage using the original subscription key. Turn it off to let a Magpie routing group use Builder quota and fall back to PAYG.
+
+On Magpie 0.1.5169 or later, choose **Warm up** on the Builder usage card to send one short request and start an idle quota window. Use a matching Platform Key and turn off Extra Usage in both Magpie and ZenMux.
 
 [Magpie plugin documentation](https://usemagpie.ai/docs/plugins) · [ZenMux Platform API](https://zenmux.ai/docs/api/platform/subscription-detail.html) · [ZenMux Extra Usage](https://zenmux.ai/docs/guide/subscription.html#extra-usage-automatic-overage-switching)
 

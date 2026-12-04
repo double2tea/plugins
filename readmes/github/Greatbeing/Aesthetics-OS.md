@@ -1,18 +1,19 @@
-# Aesthetics-OS
+<p align=center><sub><strong>Aesthetics-OS</strong> · 会拒绝的审美操作系统</sub></p>
 
-<h2 align=center>让审美成为 AI 的直觉和自觉。</h2>
+<h1 align=center>让审美成为 AI 的直觉和自觉</h1>
 
 <h3 align=center>一次就对，不用改！</h3>
 
-<p align=center>它不出图、不写页面、不跑构建。
-它把「什么算好、什么绝不能做、为什么」写进模型的常驻判断里，
-让好看成为下笔前的本能，而不是交付后的返工。</p>
+<p align=center>它不出图、不写页面、不跑构建。<br>它把「什么算好、什么绝不能做、为什么」写进模型的常驻判断里，<br>让好看成为下笔前的本能，而不是交付后的返工。</p>
 
-它只做执行 Skill 做不到的事：动手**之前**定方向，交付**之前**独立验收。**验收不是目的——目的是让拒绝的次数逐轮减少，直到不需要拒绝。**
+<p align=center>它只做执行 Skill 做不到的事：动手之前定方向，交付之前独立验收。<br>验收不是目的——目的是让拒绝的次数逐轮减少，直到不需要拒绝。</p>
 
-[![CI](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml) [**首页 →**](https://greatbeing.github.io/Aesthetics-OS/) · [安装](#安装) · [三条红线](#三条红线) · [欧拉透镜](#欧拉透镜把数学变成美学信号) · [English](README.en.md)
+<p align=center>
+<a href="https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml"><img src="https://github.com/Greatbeing/Aesthetics-OS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://greatbeing.github.io/Aesthetics-OS/"><strong>首页 →</strong></a> · <a href="#安装">安装</a> · <a href="#三条红线">三条红线</a> · <a href="#欧拉透镜把数学变成美学信号">欧拉透镜</a> · <a href="README.en.md">English</a>
+</p>
 
-`视觉审计` `审美验收` `重设计` `视觉批评` `模板化` `方向被否定` `技术正确但不好看` `无证据宣布通过`
+<p align=center><code>视觉审计</code> <code>审美验收</code> <code>重设计</code> <code>视觉批评</code> <code>模板化</code> <code>方向被否定</code> <code>技术正确但不好看</code> <code>无证据宣布通过</code></p>
 
 ---
 
@@ -32,19 +33,31 @@
 未签发任何结论。只能说「技术通过，审美暂定」。
 ```
 
-每次拒绝都把理由留在项目状态里，下一次生成带着这些理由去——**拒绝是训练信号，不是验收仪式。**
-`aos.py audit` 反过来查自己：连续通过零被拒、成品在简报后 60 秒内登记、零证据却签了通过、签了通过却没有质量审判，都会被标出来。
-**它防的不是疏忽，是「假装已经一次成型」。**
+每次拒绝都把理由留在项目状态里，下一次生成带着这些理由去。**拒绝是训练信号，不是验收仪式。**
+
+`aos.py audit` 反过来查自己：连续通过零被拒、成品在简报后 60 秒内登记、零证据却签了通过、签了通过却没有质量审判，都会被标出来。它防的不是疏忽，是「假装已经一次成型」。
 
 ## 三条红线
 
 这不是建议，是硬门。速度、服从、用户催促、已有投入，都不是例外。
 
-| 红线 | 它实际会说的话 |
-|---|---|
-| **未检查，绝不通过** | 「技术通过，审美暂定。」没看实际成品，不得声称精致、高级、最终完成。 |
-| **两次被拒，绝不换皮** | 「停。换字体、颜色、特效不算新方向。」先建立新证据和概念距离足够大的检查点。 |
-| **宽泛科技词，绝不套模板** | 「『人工智能感』推不出深色背景 + 青蓝渐变 + 发光网格。」从任务、信任、信息密度反推形式。 |
+<h3 align=center>壹　未检查，绝不通过</h3>
+
+<p align=center><strong>「技术通过，审美暂定。」</strong></p>
+
+<p align=center>没看实际成品，不得声称精致、高级、最终完成。</p>
+
+<h3 align=center>贰　两次被拒，绝不换皮</h3>
+
+<p align=center><strong>「停。换字体、颜色、特效不算新方向。」</strong></p>
+
+<p align=center>先建立新证据和概念距离足够大的检查点。</p>
+
+<h3 align=center>叁　宽泛科技词，绝不套模板</h3>
+
+<p align=center><strong>「『人工智能感』推不出深色背景 + 青蓝渐变 + 发光网格。」</strong></p>
+
+<p align=center>从任务、信任、信息密度反推形式。</p>
 
 说出来「使用 Aesthetics-OS」却违反任一红线，仍判定失败。
 
@@ -57,7 +70,7 @@
    → 判质量(critique 真实视觉) → revise 则按 priority_fix 改 → pass 才 verdict 放行
 ```
 
-**真实案例「寒江独钓」**：命题「被天地推远的孤静」，品味锚点 X+2/Y+3/Z+1。审判者真实看画面，**三次拒绝橡皮图章**——孤舟浓墨跳脱、矢量锐边、塑料味——直到第四轮孤舟真正融入雾中墨影才放行：
+真实案例「寒江独钓」：命题「被天地推远的孤静」，品味锚点 X+2/Y+3/Z+1。审判者真实看画面，三次拒绝橡皮图章——孤舟浓墨跳脱、矢量锐边、塑料味——直到第四轮孤舟真正融入雾中墨影才放行：
 
 ![寒江独钓四轮迭代闭环](docs/assets/loop.jpg)
 
@@ -88,7 +101,7 @@
 
 ### measure 测结构
 
-`evidence` 登记成品即自动生成**无参考形式指纹**（留白、边缘密度、对比度、熵、色相集中度与族数、明暗占比、重心、四象限能量等 13 项）。`verdict` 要求至少一份成品被测量过——**没测过，等于没看过**。
+`evidence` 登记成品即自动生成无参考形式指纹（留白、边缘密度、对比度、熵、色相集中度与族数、明暗占比、重心、四象限能量等 13 项）。`verdict` 要求至少一份成品被测量过——没测过，等于没看过。
 
 ```bash
 python scripts/aos.py evidence 成品.png --surface desktop   # 登记即测量
@@ -107,7 +120,7 @@ python scripts/aos.py critique prepare 成品.png            # 生成结构化�
 python scripts/aos.py critique register 成品.png --file 审判.json   # 校验并绑定像素哈希
 ```
 
-`register` 逐项校验：6 红线各有证据、三轴是 -3..3 整数、5 反射各有看见的事实、非 pass 必须给具体修改、必须声明 judge。**红线 fail 却判 pass、或匿名审判，直接拒绝登记。** 审判对照 `references/taste-profile.json` 品味锚点（默认 X+2/Y+3/Z+1）给出偏离。`verdict` 要求最新成品有绑定像素哈希、结论 pass 的审判——**测过结构≠评过质量**。
+`register` 逐项校验：6 红线各有证据、三轴是 -3..3 整数、5 反射各有看见的事实、非 pass 必须给具体修改、必须声明 judge。红线 fail 却判 pass、或匿名审判，直接拒绝登记。审判对照 `references/taste-profile.json` 品味锚点（默认 X+2/Y+3/Z+1）给出偏离。`verdict` 要求最新成品有绑定像素哈希、结论 pass 的审判——测过结构≠评过质量。
 
 ### 欧拉透镜：把数学变成美学信号
 
@@ -139,7 +152,7 @@ python scripts/aos.py critique register 成品.png --file 审判.json   # 校验
 
 ### appreciate 说「为什么好」
 
-前两道透镜管的是自己的成品够不够格。还有一件更常见的事：**看到一个好东西，觉得好看，却说不出为什么。**
+前两道透镜管的是自己的成品够不够格。还有一件更常见的事：看到一个好东西，觉得好看，却说不出为什么。
 
 `appreciate` 做这件事——任何作品都行，包括别人的，不查 6 红线，也不判 pass/fail：
 
@@ -149,11 +162,15 @@ python scripts/appreciate.py prepare 作品.png    # 先实测真实指纹，再
 python scripts/appreciate.py register 作品.png --file 解读.json
 ```
 
-它不说「有高级感」这种换个作品照样能用的话。每个点必须给：**画面具体位置 + 看见的事实 + 形式机制 + 感知效果**，四段缺一即拒绝登记。
+它不说「有高级感」这种换个作品照样能用的话。每个点必须给画面具体位置、看见的事实、形式机制、感知效果，四段缺一即拒绝登记。
 
-**怎么防止瞎说**：`prepare` 先把这张图真实的 25 项指纹（13 项形式 + 欧拉频域）实测出来写进提示。解读里每个点要声明 `evidence_basis`——声称 `measured` 的，其 `metric_ref` 与 `metric_value` 必须命中真实指纹且落在容差内（绝对 0.03 或相对 8%）。**编一个不存在的字段名、或编一个假数值，直接拒绝登记。文字可以编，实测数字编不过。** 另有空话词表拦「高级」「有质感」，挑战令牌绑定像素哈希防一套说辞套所有作品。
+**怎么防止瞎说**：`prepare` 先把这张图真实的 25 项指纹（13 项形式 + 欧拉频域）实测出来写进提示。解读里每个点要声明 `evidence_basis`——声称 `measured` 的，其 `metric_ref` 与 `metric_value` 必须命中真实指纹且落在容差内（绝对 0.03 或相对 8%）。编一个不存在的字段名、或编一个假数值，直接拒绝登记。
 
-登记成功后输出可读给人听的讲稿，每个实测点自动标注「（实测 flat_area=0.98，不是我瞎说）」。协议全文见 [references/appreciate-protocol.md](references/appreciate-protocol.md)。
+文字可以编，实测数字编不过。另有空话词表拦「高级」「有质感」，挑战令牌绑定像素哈希防一套说辞套所有作品。
+
+登记成功后输出可读给人听的讲稿，每个实测点自动标注「（数值实测：flat_area=0.98）」，并在末尾声明「实测数值保证『是什么』，不保证『为什么』」。协议全文见 [references/appreciate-protocol.md](references/appreciate-protocol.md)。
+
+---
 
 ## 反默认检测
 
@@ -173,7 +190,14 @@ python scripts/appreciate.py register 作品.png --file 解读.json
 
 验收输出只有六项：命题、证据、优先修改、记忆点、非目标、验收结论。
 
+---
+
 ## 结构
+
+15 篇参考不等于背术语。原则写死：**理论只有转化为观察反射、取舍顺序或红线，才进入行动**。除两份协议外，每篇以 `使用边界 → 直觉化规则 → 误用警报 → 操作转译` 收尾，最后那节必须写出可执行判断句，由 `lint_skill.py` 实际检查，不靠自觉。
+
+<details>
+<summary>展开完整目录树（44 行，含每份文件的职责）</summary>
 
 ```
 Aesthetics-OS/
@@ -205,8 +229,8 @@ Aesthetics-OS/
 ├── scripts/test_aos.py                   # 核心回归（39 断言，重点测拒绝路径）
 ├── scripts/test_euler_lens.py            # 欧拉透镜回归（18 断言）
 ├── scripts/test_dsh_bridge.py            # DSH 桥回归（25 断言，仅标准库）
-├── scripts/test_surface_contract.py      # 三方工具清单一致性校验（7 断言，仅标准库）
-├── scripts/test_appreciate.py            # 审美解读与防编造回归（19 断言，需 Pillow）
+├── scripts/test_surface_contract.py      # 三方工具清单与文档数字一致性校验（18 断言，仅标准库）
+├── scripts/test_appreciate.py            # 审美解读与防编造回归（31 断言，需 Pillow）
 ├── scripts/mcp_server.py                 # MCP 服务器：22 工具 + 4 资源 + 闭环 prompt
 ├── scripts/delivery_gate.py              # 交付门禁：未过不许声称完成（exit 0/1）
 ├── scripts/test_mcp_server.py            # 真实 MCP 客户端端到端（13 断言）
@@ -217,10 +241,12 @@ Aesthetics-OS/
 │   ├── euler-lens.md                     # 欧拉→美学迁移（含诚实边界）
 │   ├── mcp-server.md                     # MCP 接入：注册 / 工具目录 / 交付门禁
 │   └── taste-profile.json                # 品味锚点（项目可覆盖）
-└── docs/                                 # GitHub Pages 首页
+├── docs/                                 # GitHub Pages 首页
 ```
 
-15 篇参考不等于背术语。原则写死：**理论只有转化为观察反射、取舍顺序或红线，才进入行动**。除两份协议外，每篇以 `使用边界 → 直觉化规则 → 误用警报 → 操作转译` 收尾，最后那节必须写出可执行判断句，由 `lint_skill.py` 实际检查，不靠自觉。
+</details>
+
+---
 
 ## 安装
 
@@ -238,7 +264,8 @@ python scripts/test_aos.py           # 核心拒绝路径（需 Pillow）
 python scripts/test_euler_lens.py    # 欧拉透镜（需 numpy + Pillow）
 python scripts/test_mcp_server.py    # MCP 端到端（需 mcp SDK）
 python scripts/test_dsh_bridge.py    # DSH 桥回归（仅标准库，25 断言）
-python scripts/test_surface_contract.py  # 三方工具清单一致性（仅标准库，7 断言）
+python scripts/test_surface_contract.py  # 三方工具清单与文档数字一致性（仅标准库，18 断言）
+python scripts/test_appreciate.py    # 审美解读与防编造（需 Pillow）
 ```
 
 CI 主矩阵已钉 `ubuntu-24.04`（`ubuntu-latest` 升 26.04 后 setup-python 不再提供 3.9），运行 Python 3.9/3.12/3.14；另有独立 Windows（windows-latest，仅 Python 3.12）`test-windows` job，专门拦截中文 Windows GBK 代码页下 `✅`/`⛔` 抛出 `UnicodeEncodeError` 的回归。
@@ -311,7 +338,7 @@ dsh plugin --profile web add github:Greatbeing/Aesthetics-OS
 - Python 不在 PATH：设环境变量 `AOS_PYTHON`，或在 profile 的 `cordis.patch.yml` 给插件行写 `config: { python: <路径> }`。
 - 项目状态默认写进会话工作目录的 `.aos/state.json`；工具可用 `project` 参数显式指定项目目录。
 - 已在 DSH 0.2.2-rc.5（Windows）实测：插件加载、skill 工具加载技能正文、`aos_probe` / `aos_status` 真实调用均通过。
-- 诚实说明：GitHub Releases 最新是 v0.1.0，`releases/latest/download` 拿到的包落后于 main 分支的 0.1.2 行为（dHash 双信号换皮检测、critique 挑战令牌都在 0.1.1/0.1.2 才有）；从源码安装可拿到最新，发新版 release 前这是事实。
+- 诚实说明：`releases/latest/download` 指向最新的已发布版本，与 main 的差异见 [CHANGELOG.md](CHANGELOG.md)。v0.2.0 起每次打 tag 由 [release.yml](.github/workflows/release.yml) 自动跑全部门禁后打包发布，不再依赖手工打包——0.1.0 时代曾因此落后 main 两个版本。
 
 ## 诚实边界
 
