@@ -8,7 +8,7 @@ const instance = Symbol.for("magpie.minimax-design.media.v1")
 
 export default async function MiniMaxDesignMediaPlugin(_input, options = {}) {
   if (globalThis[instance]) return {}
-  const paths = mediaPaths()
+  let paths
   let running = false
   let lastConnection
   let lastRefresh = 0
@@ -40,7 +40,11 @@ export default async function MiniMaxDesignMediaPlugin(_input, options = {}) {
     if (running) return
     running = true
     try {
-      if (!await run("path", () => prepareAgentPath(paths))) return
+      paths = await run("path", () => {
+        const selected = mediaPaths(os.homedir(), process.platform, process.env.APPDATA, options.edition)
+        return prepareAgentPath(selected) && selected
+      })
+      if (!paths) return
       await run("skills", () => syncSkills({
         staging: path.join(path.dirname(paths.control), "library-skills"),
         target: path.join(os.homedir(), "Movies/Hub/skills"),
@@ -64,7 +68,7 @@ export default async function MiniMaxDesignMediaPlugin(_input, options = {}) {
   timer.unref()
   globalThis[instance] = timer
   process.once("exit", () => {
-    try { if (!connection(paths)) applyMedia(paths, null, []) }
+    try { if (paths && !connection(paths)) applyMedia(paths, null, []) }
     catch { console.error("[minimax-design] Media cleanup pending; ownership record retained.") }
   })
   await tick()
