@@ -10,10 +10,10 @@
 pwsh -NoProfile -File '.\scripts\install.ps1'
 ```
 
-Magpie 默认位置为 `G:\AItools\magpie.com`，其他位置可传入：
+安装脚本从 PATH 查找 `magpie`。未加入 PATH 时，传入实际可执行文件路径：
 
 ```powershell
-pwsh -NoProfile -File '.\scripts\install.ps1' -Magpie 'C:\Tools\magpie.com'
+pwsh -NoProfile -File '.\scripts\install.ps1' -Magpie (Join-Path $env:LOCALAPPDATA 'Magpie\magpie.exe')
 ```
 
 插件安装到 `~/.config/magpie/local-plugins/magpie-chat-autonew`，Magpie 插件列表显示 **供应商自动新会话 · 90 轮**。配置修改后会用于后续请求。
@@ -54,4 +54,4 @@ pwsh -NoProfile -File '.\scripts\install.ps1' -Magpie 'C:\Tools\magpie.com'
 pwsh -NoProfile -File '.\scripts\install.ps1' -Disable
 ```
 
-验证结果及真实上游验收步骤见 [docs/verification.md](docs/verification.md)。开发验证：`node --test`；本地真实 Magpie 宿主 smoke：`node scripts/smoke-magpie.mjs`。
+验证结果及真实上游验收步骤见 [docs/verification.md](docs/verification.md)。开发验证：`node --test`；本地真实 Magpie 宿主 smoke：`node scripts/smoke-magpie.mjs`。宿主 smoke 从 PATH 查找 `magpie`，也可通过 `MAGPIE_BINARY` 指定路径；默认使用 Magpie 管理的 Bun，需要指定运行时时设置 `MAGPIE_BUN_BINARY`。
