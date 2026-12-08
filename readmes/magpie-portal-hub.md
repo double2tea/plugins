@@ -11,11 +11,11 @@ Portal Hub 是 Magpie 的一个**供应商类型插件**。它不提供模型，
 ---
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-0.2.6-blue)
+[![npm](https://img.shields.io/npm/v/magpie-portal-hub.svg)](https://www.npmjs.com/package/magpie-portal-hub)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Node%20%7C%20Bun-lightgrey)
 ![Magpie](https://img.shields.io/badge/Magpie-provider%20plugin-6e6e73)
 
-> 徽章说明：本项目尚无 CI workflow，因此**不提供构建状态 / 下载量徽章**；版本号取自 `package.json`；平台为实际验证范围（Windows 宿主，Node 与 Magpie 的 Bun 宿主均可运行）。License 徽章指向仓库根目录的 `LICENSE`（MIT）。
+> 徽章说明：本项目尚无 CI workflow，因此**不提供构建状态徽章**；npm 徽章取自 registry，License 徽章指向仓库根目录的 `LICENSE`（MIT）。
 
 ## 打开控制面板（最便携）
 
@@ -60,13 +60,25 @@ Portal Hub 是 Magpie 的一个**供应商类型插件**。它不提供模型，
 | Node.js ≥ 18 或 Magpie 的 Bun 宿主 | 运行插件（纯 `node:*` API，无 npm 依赖） | 是 |
 | `cloudflared` | 临时隧道模式 | 临时隧道时必需；永久域名 / 纯 LAN 模式不需要 |
 
-**安装**
+**安装（npm，推荐）**
 
-1. 把本目录放到你的 Magpie 插件目录下（`~/.config/magpie/plugins.json` 中登记的路径），并在 Magpie 中启用该插件。
-2. 在 Magpie → 供应商 → **Portal Hub · 鹊枢** → 点击 **启用 Portal Hub（一键）**（OAuth 形态一键启用，不弹浏览器、不需要输入任何东西）。
-3. 启用后插件依次启动：加载配置 → 反代 `3486` → 固定密钥（首次自动签发一个「默认客户端」）→ 隧道 → 健康探测 → 面板 `3455`/`3456`。
+```bash
+magpie plugin add magpie-portal-hub
+```
 
-> 安装方式以你的 Magpie 版本的插件管理为准；本项目不含安装脚本，仓库内也没有可验证的 `magpie plugin add` 命令记录，因此这里不写具体安装命令。
+也可以锁定版本，或从 Git / 本地目录安装：
+
+```bash
+magpie plugin add magpie-portal-hub@0.2.6
+magpie plugin add github:likou123/magpie-portal-hub
+magpie plugin add ./magpie-portal-hub
+```
+
+安装后在 Magpie → 供应商 → **Portal Hub · 鹊枢** → 点击 **启用 Portal Hub（一键）**（OAuth 形态一键启用，不弹浏览器、不需要输入任何东西）。
+
+插件依次启动：加载配置 → 反代 `3486` → 固定密钥（首次自动签发一个「默认客户端」）→ 隧道 → 健康探测 → 面板 `3455`/`3456`。
+
+> 安装命令以你的 Magpie 版本为准；如果 CLI 不支持某一种来源，也可以在 Magpie 的插件管理界面里添加。
 
 ## 登录、凭据与模型
 
