@@ -2,11 +2,11 @@
 
 **无需 Grok Build（Cursor）订阅也能用**：本插件把 **Magpie** 中配置的模型与路由组接入 Grok Build 的模型菜单，默认隐藏 Grok Build Auto 入口，保留 Grok Build 原有登录与 Tab 补全；也可开启「显示 Grok Build 官方模型」，让官方模型与 Magpie 模型同时可选。
 
-- **当前版本**：`0.2.64`（本地增强版）
+- **当前版本**：`0.2.66`（本地增强版）
 - **适配范围**：Grok Build（Cursor）3.28.x ～ 3.33.30（已实测；3.33.30 已验证）；控制台会读取本机实际版本，超出范围时标记「未验证」并建议先运行自检
 - **平台支持**：macOS（Apple Silicon 与 Intel x64，LaunchAgent 守护；Intel 引擎为 `bin/darwin-x64/cursor-magpie-bridge`）、Windows x64（登录自启动用启动文件夹 VBS，被安全软件拦截时自动回退到 `HKCU` Run 注册表项；控制台的「启动 / 重启」经按需计划任务拉起后台，Magpie 更换插件宿主不会影响桥接；0.2.51 起 Agents Window 通过接管开始菜单启动入口注入代理，控制台支持 Windows 运行态诊断；`bin/win32-x64/cursor-magpie-bridge.exe`，无需管理员权限即可常驻；首次信任证书需一次管理员确认）与 Linux x64/arm64（systemd 用户单元守护，`bin/linux-<arch>/cursor-magpie-bridge`；证书写入 Grok Build `argv.json` 与用户 NSS 库，无需 root；无 systemd 用户实例时回退为分离进程）
-- **与上游的关系**：基于 [nodlles/magpie-agent-cursor-bridge](https://github.com/nodlles/magpie-agent-cursor-bridge) `v0.2.2` 与本机 fork 增补，原生核心来自 [leookun/cursor-byok v1.0.1](https://github.com/leookun/cursor-byok/tree/v1.0.1)；Linux 适配参考 [Ice0828/magpie-agent-cursor-bridge-linux](https://github.com/Ice0828/magpie-agent-cursor-bridge-linux)
-- **本仓库定位**：公开增强版，GitHub topic 已标记 `magpie-plugin`；可从 Magpie 插件页安装 `github:kingchen95272025/magpie-agent-cursor-bridge-enhanced#v0.2.64`，也支持本机源码安装
+- **与上游的关系**：基于 [nodlles/magpie-agent-cursor-bridge](https://github.com/nodlles/magpie-agent-cursor-bridge) `v0.2.2` 与本机 fork 增补；底层引擎直接使用 [kingchen95272025/cursor-byok-enhanced](https://github.com/kingchen95272025/cursor-byok-enhanced)（其本身基于 [leookun/cursor-byok v1.0.1](https://github.com/leookun/cursor-byok/tree/v1.0.1) 归档版的独立分支），构建时固定克隆其 `engine-0.2.23` 标签，不再对上游打补丁；Linux 适配参考 [Ice0828/magpie-agent-cursor-bridge-linux](https://github.com/Ice0828/magpie-agent-cursor-bridge-linux)
+- **本仓库定位**：公开增强版，GitHub topic 已标记 `magpie-plugin`；可从 Magpie 插件页安装 `github:kingchen95272025/magpie-agent-cursor-bridge-enhanced#v0.2.66`，也支持本机源码安装
 - **变更记录**：[CHANGELOG.md](CHANGELOG.md)
 
 ---
@@ -386,6 +386,7 @@ bash setup.command uninstall
 |---|---|---|
 | Composer 提示 “Connection stalled” | 协议不兼容（如 3.29+ 的 `data_binary`） | 确认运行版本 ≥ 0.2.3 |
 | 模型菜单为空 | 目录未同步 / Magpie 网关不可达 | 查 `status.json`、`engine.log`，确认 Magpie 在运行 |
+| 选 Magpie 模型后必然失败：`llm_calls` 是 49–63 ms 的 502（空响应体），Magpie `usage.jsonl` 零记录 | 引擎发往本机 Magpie（`127.0.0.1:3425`）的请求被系统代理（Clash/mihomo 等）劫走；Rust 客户端没有浏览器的隐式 loopback 例外 | 升级到 0.2.66+ 并**重启桥接**（引擎子进程只在启动时读取环境变量），引擎会带上 `NO_PROXY=127.0.0.1,localhost,::1`。仍复现时用 `RUST_LOG=debug` 启动引擎，检查是否出现 `proxy(...) intercepts 'http://127.0.0.1:3425/'` |
 | Grok Build 订阅的 Claude 等官方模型不在菜单里 | 「显示 Grok Build 官方模型」默认关闭，桥接只发布 Magpie 目录 | 控制台 → 可编辑参数 → 接管与集成 → 显示 Grok Build 官方模型 → 开启；引擎重启后**完全退出并重启 Grok Build**（仅重载窗口不够） |
 | 为什么 Grok Build 的请求是 HTTP/1.1？能改回 HTTP/2 吗 | 桥接依赖 HTTP/1.1，Grok Build 的 AI 请求才会经过本地代理；此外 Grok Build 服务端可能下发 `http2Config=FORCE_ALL_DISABLED`（`server_force_all`），优先级高于客户端设置，删掉 `cursor.general.disableHttp2` 也仍然是 HTTP/1.1 | 看控制台概览的「请求协议」：显示「HTTP/1.1 · Grok Build 服务端强制」表示由 Grok Build 策略决定，不是桥接限制；无需手动修改该设置 |
 | 开启「显示 Grok Build 官方模型」后仍只有 Magpie 模型 | Grok Build 未登录、官方目录请求失败或离线，已回退本地目录 | 确认 Grok Build 已登录且能正常使用官方模型；查看 `engine.log` 中的 `Cursor catalog upstream unavailable` / `merge failed` |
@@ -395,7 +396,7 @@ bash setup.command uninstall
 | Windows：保存时提示「文件正被其他程序占用」 | 后台每 2 秒轮询设置文件，杀毒扫描或句柄滞留会让替换瞬间失败 | 0.2.41+ 已自动重试；仍失败时稍后重试，或把安装目录加入杀毒软件排除项 |
 | 切换「显示 Grok Build 官方模型」后短暂断流 | 切换会就地重启引擎（约 3–4 秒），进行中的对话可能中断一次 | 属预期；等状态卡片「模型目录」不再显示「切换中」后继续对话 |
 | 提示未登录 / `ERROR_NOT_LOGGED_IN` | 非 AI 请求被转发到 Grok Build 官方，属预期 | 忽略；不影响 Agent 对话 |
-| 修改代理后桥接暂停 | 检测到外部程序改动 `http.proxy` | 在 Magpie 中断开后重新连接 |
+| 修改代理后桥接暂停 | 检测到外部程序改动 `http.proxy` 或 `http.noProxy` | 在 Magpie 中断开后重新连接；连接期间不要手动修改这两个键，尤其不要清空 `http.noProxy` 的桥接过滤结果 |
 | 更新后仍是旧行为 | 后台未切换 | 重跑 `setup.command`，必要时重启 Grok Build |
 | Agent 行菜单没有「桥接控制台」 | 插件宿主仍加载旧清单 | 在 Magpie 插件页关闭再开启本插件，或重启 Magpie |
 | 从其他 Agent 行打开控制台被提示 | `magpie.actions` 对全部 Agent 行生效 | 从 Grok Build（Cursor）· Magpie Bridge 行打开，或直接用侧栏插件页 |
@@ -544,14 +545,12 @@ Windows 的 Grok Build 不会解析登录 shell 环境（日志中的 `resolveSh
 ├── bin/darwin-x64/          # macOS Intel 引擎
 ├── bin/win32-x64/           # Windows x64 引擎
 ├── bin/linux-x64|arm64/     # Linux 引擎（按架构分目录）
-├── source.patch             # 相对上游 v1.0.1 的全部源码改动
-├── source-linux.patch       # Linux 专属补丁：argv.json / NSS 用户级信任判定
-├── scripts/build-native.sh  # macOS arm64：克隆上游 → 应用补丁 → cargo build → 写摘要
+├── scripts/build-native.sh  # macOS arm64：克隆 cursor-byok-enhanced → cargo build → 写摘要
 ├── scripts/build-native-macos-x64.sh # Apple Silicon 上交叉编译 Intel x64
 ├── scripts/build-native-windows.sh        # macOS 上交叉编译 Windows x64
 ├── scripts/build-native-linux.sh          # Linux 原生构建（Linux 主机或容器内）
 ├── scripts/build-native-linux-docker.sh   # macOS/Linux 上用 Docker 构建 x64 + arm64
-├── .github/workflows/test.yml # 三平台 CI：语法检查、测试、源码补丁校验
+├── .github/workflows/test.yml # 三平台 CI：语法检查、测试、固定引擎标签校验
 ├── test/                    # Node 测试
 ├── integrity.json           # 二进制版本与 SHA-256
 └── CHANGELOG.md
@@ -562,12 +561,11 @@ Windows 的 Grok Build 不会解析登录 shell 环境（日志中的 `resolveSh
 `scripts/build-native.sh` 做的事：
 
 ```text
-1. git clone --branch v1.0.1 --depth 1 leookun/cursor-byok
-2. 校验 HEAD == 2068ab20513288e6a0289d33febe872a30608610
-3. git apply source.patch
-4. cargo build --release --locked -p cursor-server --bin cursor-magpie-bridge
-5. 复制到 bin/，校验 --version 与 package.json 一致
-6. 重写 integrity.json（version + engine + platforms.darwin-arm64）
+1. git clone --branch engine-0.2.23 --depth 1 kingchen95272025/cursor-byok-enhanced
+2. 校验 HEAD == a6f56a356d77730f92d541be69fc0109083c981b
+3. cargo build --release --locked -p cursor-server --bin cursor-magpie-bridge
+4. 复制到 bin/，校验 --version 与 integrity.json 的 engineVersion 一致
+5. 重写 integrity.json（version + engine + platforms.darwin-arm64）
 ```
 
 Windows x64 产物在 macOS 上交叉编译：
@@ -601,7 +599,7 @@ CURSOR_BRIDGE_LINUX_ARCHES=arm64 bash scripts/build-native-linux-docker.sh
 bash scripts/build-native-linux.sh
 ```
 
-两者都会先应用 `source.patch`，再应用 `source-linux.patch`（含 Linux 信任判定与 vendored OpenSSL 依赖），产出 `bin/linux-<arch>/cursor-magpie-bridge` 并写入 `integrity.json` 的 `platforms.linux-<arch>` 摘要。Docker 方式默认使用 `rust:1-bookworm`（glibc 2.34），可用 `CURSOR_BRIDGE_LINUX_IMAGE` 覆盖镜像；交叉编译的 arm64 产物用 `strings` 校验版本常量，x64 原生产物直接执行 `--version`。Docker 方式使用命名卷缓存 Cargo registry 与 target；切换镜像或需要干净重建时删除 `cursor-bridge-cargo-registry-{x64,arm64}` 与 `cursor-bridge-target-{x64,arm64}` 四个卷。在 Apple Silicon 上构建 `linux/amd64` 建议在 Docker Desktop / OrbStack 中启用 Rosetta，否则会走 QEMU 模拟，耗时显著增加。
+两者都直接克隆 `cursor-byok-enhanced` 的固定标签并构建；Linux target 使用 vendored OpenSSL（`Cargo.lock` 已在引擎仓库锁定），产出 `bin/linux-<arch>/cursor-magpie-bridge` 并写入 `integrity.json` 的 `platforms.linux-<arch>` 摘要。Docker 方式默认使用 `rust:1-bookworm`（glibc 2.34），可用 `CURSOR_BRIDGE_LINUX_IMAGE` 覆盖镜像；交叉编译的 arm64 产物用 `strings` 校验版本常量，x64 原生产物直接执行 `--version`。Docker 方式使用命名卷缓存 Cargo registry 与 target；切换镜像或需要干净重建时删除 `cursor-bridge-cargo-registry-{x64,arm64}` 与 `cursor-bridge-target-{x64,arm64}` 四个卷。在 Apple Silicon 上构建 `linux/amd64` 建议在 Docker Desktop / OrbStack 中启用 Rosetta，否则会走 QEMU 模拟，耗时显著增加。
 
 依赖：Git、Rust/Cargo、Python 3（Windows 交叉编译另需 mingw-w64；macOS x64 交叉编译需 Xcode Command Line Tools；Linux Docker 构建需 Docker）。默认 `CARGO_BUILD_JOBS=2`，可覆盖：
 
@@ -609,35 +607,32 @@ bash scripts/build-native-linux.sh
 CARGO_BUILD_JOBS=4 bash scripts/build-native.sh
 ```
 
-### 4.3 修改协议的正确姿势
+### 4.3 修改引擎的正确姿势
 
-**不要直接改编译产物**。所有原生改动都应落在 `source.patch` 中，流程如下：
+**不要直接改编译产物，也不要在本仓库给上游打补丁**。原生引擎的源码、构建与发布都在 `cursor-byok-enhanced`：
 
 ```sh
-# 1. 准备一份上游源码
-git clone --branch v1.0.1 --depth 1 https://github.com/leookun/cursor-byok.git /tmp/cursor-byok-src
-cd /tmp/cursor-byok-src
-git apply <项目目录>/source.patch
+# 1. 在引擎仓库修改并验证
+cd cursor-byok-enhanced
+cargo fmt --all && cargo clippy -p cursor-server --all-targets -- -D warnings
+cargo test -p cursor-server
 
-# 2. 直接编辑源码（例如 server/src/api/cursor/bidi.rs）
+# 2. 提交、提升引擎版本并打标签
+git tag -a engine-0.2.24 -m "cursor-byok-enhanced engine 0.2.24"
+git push origin main engine-0.2.24
 
-# 3. 重新生成完整补丁
-git add -N .
-git diff > <项目目录>/source.patch
-
-# 4. 在全新检出上验证补丁可应用
-git clone --branch v1.0.1 --depth 1 https://github.com/leookun/cursor-byok.git /tmp/verify
-git -C /tmp/verify apply --check <项目目录>/source.patch
+# 3. 回到本仓库更新四个构建脚本与 CI 的固定标签/commit
+#    scripts/build-native*.sh、.github/workflows/test.yml
+# 4. 重建五平台引擎，更新 integrity.json 的 engineVersion 与摘要
 ```
 
-改动涉及版本号时，四处必须同步：
+插件版本号变更时，三处必须同步：
 
 1. `version.js` 的 `version`（运行时实际读取的版本）
 2. `package.json` 的 `version`
-3. `integrity.json` 的 `version`（`engineVersion` 保持不变，原生引擎源码未改动时）
-4. `server/src/bin/cursor-magpie-bridge.rs` 的三处版本字符串（`--version`、Usage、User-Agent）
+3. `integrity.json` 的 `version`
 
-`verifyPackage` 会同时校验 `version.js`、`package.json`、`integrity.json` 与原生引擎版本，任一不一致都会拒绝安装；测试中的版本断言直接从 `version.js` 读取，无需手改。
+原生引擎版本由引擎仓库的标签与 `server/src/bin/cursor-magpie-bridge.rs` 的三处字符串（`--version`、Usage、User-Agent）决定；本仓库通过 `integrity.json` 的 `engineVersion` 与各平台摘要匹配随包二进制。`verifyPackage` 会同时校验 `version.js`、`package.json`、`integrity.json` 与原生引擎版本，任一不一致都会拒绝安装；测试中的版本断言直接从 `version.js` 读取，无需手改。
 
 ### 4.4 测试
 
@@ -647,7 +642,7 @@ node --test test/*.test.js
 
 覆盖：独立 CA 生成、版本配对与摘要、证书信任流程、release 复用与剪枝、release stage 不覆盖运行中版本、激活失败回退、代理设置恢复、配置校验、连接候选兜底、supervisor 状态机（首次连接、网关断线恢复、模式切换、目录热更新、外部改动暂停、引擎崩溃不触碰代理、目录持续故障保留引擎、连接文件半写入、在线保留策略）、自动清理子进程（参数、结果解析、失败与超时）、数据库清理备份与 `quick_check`、在线保留策略、日志尾部/脱敏/错误归类、Grok Build 版本兼容矩阵、分层自检、模型隐藏与单模型测试、最近调用字段与错误脱敏、版本比较；Windows 额外覆盖启动文件夹、Run 注册表兜底、全部自启动方式被拦截仍继续安装、双形式卸载、按需计划任务优先启动与不可用时回退、隐藏启动器与任务注册/卸载清理、Agents Window 启动入口文本/编码/参数透传、快捷方式接管与恢复、兜底入口与修复状态、真实 cscript 环境注入、Program Files 安装目录发现、应用内 agent host 的桥接连接判定；Linux 额外覆盖 systemd 单元、argv.json 注释保留、NSS 导入与信任标记、无 systemd 回退。
 
-GitHub Actions 在 macOS、Ubuntu、Windows 三平台运行同一套语法检查与测试；Linux 额外安装 `sqlite3` 并校验 `source.patch` 与 `source-linux.patch` 可依次应用。
+GitHub Actions 在 macOS、Ubuntu、Windows 三平台运行同一套语法检查与测试；Linux 额外安装 `sqlite3` 并校验固定引擎标签指向预期 commit。
 
 Linux 平台分支可以在 Debian 12 容器内完整验证（构建产物已在 `bin/linux-x64` 与 `bin/linux-arm64`）：
 
@@ -788,6 +783,7 @@ let payload = if !request.data_binary.is_empty() {
 ### 致谢
 
 - 原生核心：[leookun/cursor-byok](https://github.com/leookun/cursor-byok) v1.0.1（MIT）
+- 底层引擎（独立项目）：[kingchen95272025/cursor-byok-enhanced](https://github.com/kingchen95272025/cursor-byok-enhanced)（本插件固定标签并直接构建）
 - 插件框架：[nodlles/magpie-agent-cursor-bridge](https://github.com/nodlles/magpie-agent-cursor-bridge) v0.2.2
 - 第三方说明见 `THIRD_PARTY_NOTICES.md`
 
