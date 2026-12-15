@@ -60,7 +60,7 @@ magpie plugin add magpie-hindsight-tools
 
 In Docker, `docker exec magpie magpie plugin add magpie-hindsight-tools`. No restart is needed: installed from a path, it was serving requests within a second.
 
-Discover's search box looks for sign-in plugins, so it doesn't list this one; the name is the way in. Where `raw.githubusercontent.com` is reachable, its card is under Discover → "Unofficial, on GitHub".
+Discover's search box looks for sign-in plugins, so it doesn't list this one; the name is the way in. In the app, the field for a name is at the bottom of Settings → Plugins → Discover ("Have one in mind?"). Where `raw.githubusercontent.com` is reachable, its card is under Discover → "Unofficial, on GitHub".
 
 Where the name can't be reached, the same file installs two other ways. Both were tried on 2026-12-14:
 
@@ -127,12 +127,13 @@ Verified on 2026-12-14, against Hindsight 1.3.2 and magpie 0.1.5560, in three la
 | The same requests from a caller that isn't Hindsight | — | untouched; the text passes through |
 
 - **Hindsight's side**: in the production container, the checksum of `tools_via_schema.py` matches the v1.3.2 source. The three shapes of `tool_calls` the gateway returned, each given to `native_call_reply`, read back as the right `{"call": {"name", "arguments"}}`.
+- **Against magpie 0.1.6157's source**: between it and 0.1.5560 nothing touches a call written into the text, the hooks' contract, the log format or the limits on a plugin's picture, name and summary, and both READMEs render the same on its plugin page. Only the hooks' time limit grew.
 
 Not verified:
 
 - **How real upstreams behave once `tools` is there.** Whether the models of WorkBuddy, WorkBuddy AI and Trae CN switch to native tool calls or keep answering in JSON text was not tried. It costs real quota, and is a separate exercise.
 - **The repair on plugin-served providers.** The throwaway gateway used magpie's built-in OpenAI-compatible provider. magpie's own `TestPluginTextWrittenCall` covers plugin-served providers, but that test was read, not run.
-- **Installing by name from npm.** The route is: a community middleware installed from npm in two seconds, from the same image. This package was not on npm when this was written.
+- **Installing this package by name from npm.** It has been on npm since 2026-12-14. The route was tried with a community middleware, installed from npm in two seconds from the same image; this package's own install by name was not watched when this was written.
 - **The copy route on the production host.** In the throwaway gateway the file was mounted read-only at another path. The `docker cp` and `magpie plugin add` sequence has not been walked on the production machine.
 - **The picture on a plugin's row**, which was checked against magpie's source and on a mock of the row, not in magpie itself.
 - **What it does to how long a reflect takes**, and how it behaves on the production gateway once it is there.
@@ -157,7 +158,7 @@ The middleware runs in magpie's own JavaScript engine (moejs), not in Bun or Nod
 
 - standard JavaScript only: no `fetch`, timers or Node APIs;
 - it can `import` only files beside it in the plugin, so this one is self-contained;
-- a hook has 250 ms.
+- a hook has a time limit, 15 s in magpie 0.1.6157 (250 ms up to 0.1.5560); one that runs past it is interrupted, and the request goes on as it came.
 
 `npm test` also checks what magpie shows on the plugin's row against its limits: the picture (`magpie.icon`: a data URI or an `https://` address, at most 1 MB), the name (`magpie.name`: one line, at most 80 bytes) and the summary in each language (`magpie.summary`: one line, at most 300 bytes). It checks too that `README.md` and `README.zh-CN.md` have the same headings and the same code blocks: magpie shows a reader in Chinese the second, and everyone else the first. A README on a plugin's page is text, links, code, tables and lists; it shows no pictures and no HTML.
 
