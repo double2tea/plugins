@@ -138,7 +138,9 @@ app. Error messages are scrubbed of both the account and the password.
   asks as `https://…/v1`; set the address with the path it really serves.
 - **Your models, renames and address survive.** Models you added are kept by
   id across catalog refreshes, and a price or limit you changed keeps your
-  value.
+  value. A live catalog cannot express a field you deleted from an embedded
+  model: the vendor's value comes back for that field, so edit the value you
+  want rather than removing it.
 - **A saved sign-in keeps working.** Nothing in 0.3.x invalidates a saved
   token — only its own `exp` does.
 - **The platform package is pinned to the version.** An upgrade swaps it by
@@ -174,9 +176,9 @@ lists them, along with the gate chain, the release steps and the CI layout.
 and the live list follow the same rules. `node scripts/catalog.mjs --check`
 exits `0` (nothing moved), `1` (a record moved) or `2` (the run could not
 finish); a failed run writes nothing. The weekly `catalog.yml` check fires:
-the 2026-12-14 slot ran (about sixteen hours late) and flagged real drift,
-which a later regeneration fixed. A scheduled slot can arrive hours late; run
-the check by hand before a release.
+the 2026-12-14 slot ran about sixteen hours late and flagged real drift, and
+the 2026-12-21 slot ran about seven hours late and passed. A scheduled slot
+can arrive hours late; run the check by hand before a release.
 
 Troubleshooting the native transport:
 
