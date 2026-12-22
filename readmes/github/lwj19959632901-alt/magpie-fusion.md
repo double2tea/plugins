@@ -6,7 +6,7 @@
 看板、独立验收、顾问审阅——借用客户端原生工具执行读写与 shell，最后自己产出
 Anthropic Messages 响应（Anthropic 默认恒等方言，OpenAI 兼容走 `client-codec`）。
 
-- 版本：`0.23.0`（对外名称 **Weave**；仓库/包名 `magpie-fusion`、provider id
+- 版本：`0.23.3`（对外名称 **Weave**；仓库/包名 `magpie-fusion`、provider id
   `weave`、模型前缀 `weave/*`；0.23.0 起配置只保存在 Magpie 的 Weave 插件选项里，
   旧 `~/.magpie-fusion/pairs.json` 与旧选项键不再读取——断代声明见下。）
 - 运行时：Node.js ≥ 22.5（使用内置 `node:sqlite`，零第三方依赖）
@@ -16,7 +16,8 @@ Anthropic Messages 响应（Anthropic 默认恒等方言，OpenAI 兼容走 `cli
 
 - **配置只剩一条事实源**：三个模式的组合表现在只存在 Magpie 的 Weave 插件选项
   `options.pairs` 里，由面板经 Magpie 原生 `options.set` 保存——宿主随即自动重载插件
-  并刷新模型列表（实测保存约 300ms、模型列表约 0.6s 自动更新、在途请求按旧配置跑完、
+  并刷新模型列表（真实宿主实测：保存约 300ms、模型列表约 0.6s 自动更新——隔离沙箱
+  为 27/372ms，见「测试」一节——在途请求按旧配置跑完、
   下一条请求用新配置，证据脚本 native-save-probe）。0.22 的整套自建保存链路随之删除：
   `~/.magpie-fusion/pairs.json` 热文件、跨进程写锁、revision 协议、惰性迁移与
   `.legacy-*.bak` 备份、`servicePort` 控制服务、`pairs-cli`、`leadModel`/`workerModel`
@@ -179,7 +180,7 @@ Anthropic Messages 响应（Anthropic 默认恒等方言，OpenAI 兼容走 `cli
 
 ## Magpie 路由组适配（0.17.0）
 
-- **模型引用**：`leadModel` / `workerModel` / pair 的 `lead` / `worker` / `leadFallbacks` / Swarm `verifierModel` 接受全限定 `provider/model`、路由组引用 `group/<id>` / `auto/<model>`（支持 Magpie 的 `:<effort>` 与尾部 `[1m]` 后缀），以及 Magpie `GroupFor` 接受的裸组名/id（如 `Opus anywhere`、`opus-anywhere`）或裸模型 id（如 `glm-5.3`）。畸形斜杠形式（`dumate/`、`/x`）仍拒绝。
+- **模型引用**：`leadModel` / `workerModel` / pair 的 `lead` / `worker` / `leadFallbacks` / fusion、swarm 的 `verifierModel` 接受全限定 `provider/model`、路由组引用 `group/<id>` / `auto/<model>`（支持 Magpie 的 `:<effort>` 与尾部 `[1m]` 后缀），以及 Magpie `GroupFor` 接受的裸组名/id（如 `Opus anywhere`、`opus-anywhere`）或裸模型 id（如 `glm-5.3`）。畸形斜杠形式（`dumate/`、`/x`）仍拒绝。
 - **目录元数据**：`/v1/models` 解析新增 `max_context_window` 回退（顺序 `maxContext` → `max_context` → `max_context_window`）；路由组条目按去后缀的精确 id、裸 id/名、slug、`auto-<slug>` 与显示名/slug 匹配主 Lead 的上下文、输出、`maxContext` 与输入模态，歧义时不猜测、回落默认。
 - **面板**：`/v1/models` 中的 `group/*`、`auto/*` 条目在模型下拉里集中到最前的「路由组」`optgroup`，其余仍按 provider 分组；手填与保存接受裸组名，校验/占位提示同步。
 - **自环边界**：`weave/...`、裸 `weave`（含 `:<effort>`/`[1m]` 后缀）以及旧 `fusion/...` / 裸 `fusion` 一律按自环拒绝。⚠ Magpie `/v1/models` 不暴露路由组成员，插件无法在运行时判断某个路由组是否包含 `weave/*`（或旧 `fusion/*`）；若把含 Weave 模型的路由组再配成 Lead/Worker/verifier，请求会回连本插件并递归，配置时请让路由组排除 `weave` 与 `fusion`。
@@ -188,7 +189,7 @@ Anthropic Messages 响应（Anthropic 默认恒等方言，OpenAI 兼容走 `cli
 
 | workflow | `lead` 槽 | `worker` 槽 | 额外模型 | 额外选项（`workflowOptions`） |
 | --- | --- | --- | --- | --- |
-| `fusion`（默认） | **Lead**：强模型，只读规划/委派/验收，不写代码 | **Worker**：持久上下文，执行改动并提交报告 | 验收器复用 Worker 路由（shell-only 工具面） | `maxVerifierSteps`（默认 12，钳 1–64） |
+| `fusion`（默认） | **Lead**：强模型，只读规划/委派/验收，不写代码 | **Worker**：持久上下文，执行改动并提交报告 | `verifierModel` 可选（默认沿用 Worker 路由，shell-only 工具面；验收器建议配强模型） | `maxVerifierSteps`（默认 12，钳 1–64）、`verifierModel` |
 | `swarm` | **Coordinator**：只读规划、拆片、看板沟通、验收裁决 | **Worker 默认模型**：命名工人，各自独立上下文与 `allowedPaths` | `verifierModel` 可选（默认沿用 Worker 路由） | `maxWorkers` 3、`verifierMode` `auto\|off`、`maxWorkerSteps` 60、`maxReverify` 2、`maxReworkRounds` 3、`maxCoordinatorSteps` 64 |
 | `advisor` | **Main**：持有客户端全部工具（含写与 shell），负责实际工作与交付 | **Advisor**：**无工具**，只读对话快照并返回文字建议 | — | `mode` `on_demand\|proactive`、`reviewEverySteps` 10 等（见下） |
 
@@ -204,6 +205,11 @@ Anthropic Messages 响应（Anthropic 默认恒等方言，OpenAI 兼容走 `cli
     （不建工单、不调 LLM），仅新的用户轮次重置计数。
   - 其余既有语义不变：Worker 工具面可被 `workerTools` 收窄、rework 走同一
     Worker、`allowedPaths` 只增不减、requirements 必须逐字引用用户原话并逐条裁决。
+  - **路径闸（0.23.3）**：`implement` 工单的 `allowedPaths` 非空时由运行时强制：
+    越界写操作整步拒绝（错误结果喂回 Worker 重试），连续 3 次熔断委派并记
+    `task/paused(path_gate_violation)`；留空不设闸。`explore`/`text` 工单的
+    Worker 工具面从构造上去掉写工具。参数级检查（非 OS 沙箱），与 Swarm 的
+    implement 路径门同语义。
 - **Swarm**：把 Antigravity `/swarm` 的协调者/命名工人/共享看板/独立验收语义搬进
   provider 插件，用客户端工具面替代其 worktree/子进程能力：
   - Coordinator 工具面 = 只读客户端工具 + `swarm_spawn` / `swarm_wait` /
@@ -310,8 +316,8 @@ magpie plugin login weave
   （手改的 `auto`、id/workflow 不符、未知 id）被丢弃并记一行日志。
 - 0.22 的组合级策略字段（timeouts/steps/cooldown/budget/tools/`clientLabel`/
   `contextLimit`/`outputLimit`/`leadFallbacks`）已改回内置常量，手改进来一律忽略。
-- `workflowOptions` 里 `swarm.verifierModel` 若非空必须是可路由模型引用且不能指向
-  `weave` 自身（旧 `fusion` 同样拒绝）。
+- `workflowOptions` 里 fusion/swarm 的 `verifierModel` 若非空必须是可路由模型引用且
+  不能指向 `weave` 自身。
 - 工作流与归一化后的选项进入引擎缓存签名：改动下一条请求即按新配置重建引擎，在途
   请求继续用旧引擎直到响应结束。
 - 模型显示名按工作流前缀计算：`Fusion · ...` / `Swarm · ...` / `Advisor · ...`；
@@ -324,9 +330,13 @@ magpie plugin login weave
 移除该模式（清空最后一个已配置模式会被拒绝并说明原因）。空配置表 = 未配置，面板
 永不写出。
 
-**配对建议**：Fusion = 强 Lead + 便宜得多的 Worker；Swarm = 擅长拆解与仲裁的
-Coordinator + 能独立执行切片的工人（验证者可指定更强模型）；Advisor = 快 Main
-干活交付 + 强 Advisor 无工具审阅（两者价格/能力互换也可，取决于想让谁动手、谁把关）。
+**配对建议**（角色槽就是成本路由旋钮：工人与顾问槽配更快更便宜的模型最省钱）：
+Fusion = 强 Lead + 便宜得多的 Worker；Swarm = 擅长拆解与仲裁的 Coordinator +
+能独立执行切片的工人（验证者建议配与工人不同的模型以保持对抗——缺省同 Worker
+路由，同一个模型验收自己的产出容易放过自己的错，可指定更强模型）；Advisor =
+快 Main 干活交付 + 强 Advisor 无工具审阅（两者价格/能力互换也可，取决于想让
+谁动手、谁把关）。短任务与紧耦合编码不必硬开 Swarm：拆片、看板与仲裁的额外
+开销在这种任务上回不了本，Fusion 或 Advisor 就够。
 
 **自环拒绝**：`lead`/`worker`/`workflowOptions.verifierModel` 中 `weave/...` 或裸
 `weave`（以及旧 `fusion/...` / 裸 `fusion`，含后缀）一律拒绝，构造时与每次出站
@@ -382,7 +392,8 @@ id；**断代实证**——种入的垃圾 pairs.json 字节不动、无备份/�
 经各自配置的 lead 对话；未知 id 与已退役 `weave/demo` 得到 400 契约且无冷却（下一条
 合法请求 200）；完整委派链回答 200；weave 跳转开销 p50 ≈ 11ms；经宿主 web API 的
 `options.set`（同面板写路径）成功并持久化到 Magpie 的 plugins.json，下一条请求用新
-lead；0.21.1 的 5 项图片检查仍通过。native-save-probe：保存 27ms、模型列表 372ms
+lead；0.21.1 的 5 项图片检查仍通过。native-save-probe（隔离沙箱 Magpie 0.1.7042）：
+保存 27ms、模型列表 372ms
 自动更新、在途流按旧配置跑完、下一条请求用新配置（GATE native-save PASS）。
 
 0.22.0 实测（2026-12-21）：引擎/工作流层 `421/421` 通过，插件层 `327/327` 通过，

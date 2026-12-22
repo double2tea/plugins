@@ -1,11 +1,19 @@
-# Magpie Agent for Pi Roam
+# Pi Roam + Magpie — Custom Models & Gateway Integration
 
 [![CI](https://github.com/Caho1/magpie-agent-pi-roam/actions/workflows/ci.yml/badge.svg)](https://github.com/Caho1/magpie-agent-pi-roam/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [简体中文](README.zh-CN.md) · [Install in Magpie](https://usemagpie.ai/p/github/Caho1/magpie-agent-pi-roam)
 
-Add **Pi Roam** to Magpie's **Agents** page and sync the gateway's available chat models into Roam's model picker. This is an **Agent adapter**, not a model-provider/authentication plugin. Magpie's existing **Pi** entry configures Pi CLI; this adapter leaves it alone.
+**Connect Pi Roam to Magpie and configure custom AI models through one gateway.** `magpie-agent-pi-roam` adds a dedicated Pi Roam entry to Magpie's Agents page and syncs the available model catalog into Pi Roam's model picker through `models.json`.
+
+Use it to:
+
+- **Configure Pi Roam models** from the providers and routing groups you already manage in Magpie.
+- **Sync model capabilities**: known context/output limits, image support, reasoning levels and pricing.
+- **Keep Pi CLI separate**: Magpie's built-in Pi entry configures the terminal agent; this adapter targets Pi Roam's own server config.
+
+This is an unofficial **Magpie Agent adapter for Pi Roam**, not a Roam-side plugin or a provider/authentication plugin. It does not modify either app's source code or change Roam's active-session model.
 
 ```text
 Magpie → Agents → Pi Roam → models.json → Roam model picker
@@ -70,6 +78,20 @@ Use Magpie's per-Agent visibility controls to decide which models are synchroniz
 Both files are in the target config directory. Other providers and the Pi CLI's `~/.pi/agent/` files are left alone. Magpie owns backup/restore of the keys it edits. The adapter reserves the `magpie-pi-roam` provider name; don't edit that entry by hand while connected.
 
 Models retain gateway IDs, image support, known context/output limits, reasoning levels and prices. Costs supplied per token are converted to per-million-token units. Unknown costs are omitted (Roam may display defaults); missing cache rates in supplied pricing use zero, not a billing guarantee. The adapter chooses Chat Completions when offered, native Responses or non-reasoning Anthropic Messages when those are the supported alternatives, and gateway-translated Chat otherwise. Reasoning Messages models use translated Chat because the Agent metadata does not distinguish adaptive from budget-based thinking. The supported off/low/…/max choices are preserved instead of inventing a native thinking protocol. API selection is unit-tested; live streaming was checked for Chat only, not every upstream model or every reasoning mode.
+
+## Pi Roam model configuration FAQ
+
+### Why doesn't Pi Roam see the models configured in Magpie's Pi entry?
+
+Magpie's built-in **Pi** entry targets Pi CLI's `~/.pi/agent/` settings. Pi Roam reads its own per-server model configuration, normally `~/.config/pi/server/default/models.json`. This adapter connects that separate configuration to Magpie. Follow [Install](#install), then choose a model in Roam's picker.
+
+### Can I use an OpenAI-compatible gateway with Pi Roam?
+
+Pi Roam supports compatible model providers. This adapter supplies Magpie's gateway address and model catalog using that existing support: Chat Completions, supported Responses models and non-reasoning Anthropic Messages models. See [What changes](#what-changes) for protocol selection and the limits of live testing. You still need Magpie and the upstream models to be available.
+
+### Does choosing a model in Magpie change Pi Roam's default model?
+
+No. Magpie updates the catalog and puts its selected model first. Choose the active model in Pi Roam; use **Set default model…** there for new sessions. See [Custom paths](#custom-paths) if your Pi Roam instance does not use the default config directory.
 
 ## Security
 
