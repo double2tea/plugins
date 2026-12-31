@@ -28,7 +28,17 @@ python3 -m venv .venv
 magpie plugin add .
 ```
 
-## 填凭证
+## 一键登录（推荐，免粘贴）
+
+配套 Chrome 扩展 `extension/`：点一下授权，把已登录 x.com 的会话 Cookie 直接发给本机插件，走免费 Cookie 路线全部功能，不用官方 API。
+
+1. Chrome 打开 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选本仓库的 `extension/` 文件夹
+2. 确认已在 Chrome 登录 x.com，点扩展图标 →「授权登录到 magpie-x」
+3. 显示登录成功后，去 magpie「X」页面看状态
+
+Cookie 只发到本机 `127.0.0.1:34772`，不经过任何服务器。
+
+## 手动填凭证
 
 在已登录 x.com 的 Chrome 里：开发者工具 → 应用（Application）→ Cookie → `https://x.com`，复制 `auth_token` 和 `ct0` 的值，粘到插件「X」页面对应输入框，点「保存凭证」。
 

@@ -44,9 +44,10 @@ Open `http://127.0.0.1:37991/ui` in your browser. The server listens only on the
 
 The dialog detects the format as you type. The preview counts unique valid addresses by group, duplicates within the batch, and errors. Expand the sample to check the first five unique valid entries with masked addresses. The first valid occurrence wins. Existing records are never overwritten. Dropping a new file over a draft requires confirmation before replacement.
 
-- **TXT:** One email per line, or a list separated by commas, tabs, or semicolons.
-- **CSV or TSV:** Include an `email` header. Optional columns are `group`, `tags`, and `note`, in any order. English and Chinese headers are supported. Choose one delimiter per table: comma, semicolon, or tab. Quote fields containing the delimiter or a newline, and double any embedded quotes.
-- **JSON:** Use an array of addresses or records, one record, or an object with a single `accounts` array.
+- **TXT:** Use one email per line or mix spaces, tabs, commas, semicolons and vertical bars. Full-width separators, bullet lists, numbered lists, `Email:` labels, `mailto:` links and angle brackets are supported. Blank lines and lines starting with `#` or `//` are ignored. If part of a line is not an address, the whole line is flagged instead of guessing the meaning of the other fields.
+- **CSV or TSV:** Include an `email` header. Optional columns are `group`, `tags`, and `note`, in any order. English and Chinese headers are supported, including aliases such as `E-mail Address`, `Group Name`, `Labels` and `Remarks`. Choose one delimiter per table: comma, semicolon, vertical bar or tab. A spreadsheet `sep=;` directive is also recognized. Quote fields containing the delimiter or a newline, and double any embedded quotes.
+- **Markdown:** Use a pipe table with the same headers and a divider row, such as `| --- | --- |`.
+- **JSON:** Use an array of addresses or records, one record, or an object with a single array named `accounts`, `records`, `emails`, `data` or `items`.
 - **JSONL / NDJSON:** Put one JSON record on each line.
 
 ```csv
@@ -61,7 +62,9 @@ lee@example.org,burner,,
 
 Blank or omitted groups use the group selected in the dialog. Each record supports up to 12 tags of 24 characters each and a 240-character note. Do not include sign-in data. Only the four fields above are supported.
 
-Use UTF-8. Each batch can contain up to 500 records. Both input and encoded request must fit within 256 KiB. The registry holds up to 1,000 records. Row errors block saving unless you explicitly choose to skip those rows. Structural errors, such as an unclosed CSV quote, must be fixed first. The local service validates the entire submitted batch again before writing it.
+Use UTF-8 or UTF-16 with a byte order mark. Each batch can contain up to 500 records. The file, decoded UTF-8 text and encoded request must each fit within 256 KiB. The registry holds up to 1,000 records.
+
+Click a line error to select its source text. JSON arrays report item numbers instead. Row errors block saving unless you explicitly choose to skip those rows. Structural errors, such as an unclosed CSV quote, must be fixed first. Only validated records are sent to the local service, which checks the batch again before writing it. Use an authorized address list, not a file containing credentials.
 
 ### Local sync and connection
 
